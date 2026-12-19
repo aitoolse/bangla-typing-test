@@ -1,0 +1,6 @@
+{
+  "name": "Bangla Typing Test | Ai ToolsE",
+  "description": "Free online Unicode Bangla typing speed test and practice tool for beginners, Govt Job, and BCS exam preparation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
