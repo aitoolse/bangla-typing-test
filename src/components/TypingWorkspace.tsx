@@ -32,6 +32,9 @@ import {
 interface TypingWorkspaceProps {
   onTestComplete: (entry: HistoryEntry) => void;
   textareaRef: React.RefObject<HTMLTextAreaElement | null>;
+  initialMode?: TestMode;
+  initialDuration?: TestDuration;
+  presetNote?: string | null;
 }
 
 const CATEGORIES: PassageCategory[] = ['General', 'Govt Job', 'BCS', 'Literature'];
@@ -45,9 +48,12 @@ const DURATIONS: { value: TestDuration; label: string }[] = [
 export const TypingWorkspace: React.FC<TypingWorkspaceProps> = ({
   onTestComplete,
   textareaRef,
+  initialMode = 'test',
+  initialDuration = 60,
+  presetNote = null,
 }) => {
-  const [mode, setMode] = useState<TestMode>('test');
-  const [duration, setDuration] = useState<TestDuration>(60);
+  const [mode, setMode] = useState<TestMode>(initialMode);
+  const [duration, setDuration] = useState<TestDuration>(initialDuration);
   const [category, setCategory] = useState<PassageCategory>('General');
   const [passageIndex, setPassageIndex] = useState<number>(0);
 
@@ -431,11 +437,16 @@ export const TypingWorkspace: React.FC<TypingWorkspaceProps> = ({
         </div>
 
         {/* Clean unboxed metadata line */}
-        <p className="text-xs font-medium text-slate-500 sm:text-sm">
-          Free <span aria-hidden="true">·</span> No signup{' '}
-          <span aria-hidden="true">·</span> Unicode Bangla{' '}
-          <span aria-hidden="true">·</span> Govt Job &amp; BCS Practice
-        </p>
+        <div className="text-left md:text-right">
+          <p className="text-xs font-medium text-slate-500 sm:text-sm">
+            Free <span aria-hidden="true">·</span> No signup{' '}
+            <span aria-hidden="true">·</span> Unicode Bangla{' '}
+            <span aria-hidden="true">·</span> Govt Job &amp; BCS Practice
+          </p>
+          {presetNote && (
+            <p className="mt-1 text-xs font-medium text-teal-800">{presetNote}</p>
+          )}
+        </div>
       </div>
 
       {/* Main Tool Surface */}

@@ -1,0 +1,368 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Bangla Typing Test API & MCP",
+    "version": "1.0.0",
+    "description": "Stateless public REST and MCP (JSON-RPC 2.0) API for the Unicode Bangla Typing Test by Ai ToolsE. No authentication or API key required. All calculations are stateless and store nothing."
+  },
+  "servers": [
+    {
+      "url": "https://banglatypingtest.aitoolse.com"
+    }
+  ],
+  "paths": {
+    "/api/mcp": {
+      "post": {
+        "operationId": "mcpJsonRpc",
+        "summary": "Stateless MCP JSON-RPC 2.0 endpoint",
+        "description": "Supports server/discover, initialize, ping, tools/list, and tools/call for get_typing_test_spec and calculate_typing_result. Notifications (without id) return 202 empty.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonRpcRequest"
+              },
+              "examples": {
+                "listTools": {
+                  "summary": "List MCP tools",
+                  "value": {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/list",
+                    "params": {}
+                  }
+                },
+                "callSpec": {
+                  "summary": "Call get_typing_test_spec",
+                  "value": {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "method": "tools/call",
+                    "params": {
+                      "name": "get_typing_test_spec",
+                      "arguments": {
+                        "duration": 2,
+                        "mode": "test"
+                      }
+                    }
+                  }
+                },
+                "callResult": {
+                  "summary": "Call calculate_typing_result",
+                  "value": {
+                    "jsonrpc": "2.0",
+                    "id": 3,
+                    "method": "tools/call",
+                    "params": {
+                      "name": "calculate_typing_result",
+                      "arguments": {
+                        "targetText": "কখগঘঙচছজঝঞ",
+                        "typedText": "কখগঘঙচছজঝট",
+                        "elapsedSeconds": 60
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC 2.0 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonRpcResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted JSON-RPC notification (empty body)"
+          },
+          "400": {
+            "description": "Parse error (-32700) or invalid request (-32600)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonRpcResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed (Allow: POST)"
+          },
+          "413": {
+            "description": "Payload too large (> 65536 bytes)"
+          },
+          "429": {
+            "description": "Rate limit exceeded (60 requests/minute per IP)"
+          }
+        }
+      }
+    },
+    "/api/v1/typing-spec": {
+      "post": {
+        "operationId": "getTypingTestSpec",
+        "summary": "Get Bangla typing test specification",
+        "description": "Returns supported modes, durations, categories, formulas, and a deep link URL for the interactive browser typing test.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TypingSpecRequest"
+              },
+              "example": {
+                "duration": 2,
+                "mode": "test"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Typing test specification",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypingSpecResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed (Allow: POST)"
+          },
+          "413": {
+            "description": "Payload too large (> 65536 bytes)"
+          },
+          "429": {
+            "description": "Rate limit exceeded (60 requests/minute per IP)"
+          }
+        }
+      }
+    },
+    "/api/v1/typing-result": {
+      "post": {
+        "operationId": "calculateTypingResult",
+        "summary": "Calculate Bangla typing test result",
+        "description": "Statelessly scores Unicode Bangla typing using NFC normalization and grapheme-cluster segmentation via Intl.Segmenter('bn', { granularity: 'grapheme' }).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TypingResultRequest"
+              },
+              "example": {
+                "targetText": "কখগঘঙচছজঝঞ",
+                "typedText": "কখগঘঙচছজঝট",
+                "elapsedSeconds": 60
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Calculated typing score",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypingResultResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed (Allow: POST)"
+          },
+          "413": {
+            "description": "Payload too large (> 65536 bytes)"
+          },
+          "429": {
+            "description": "Rate limit exceeded (60 requests/minute per IP)"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "JsonRpcRequest": {
+        "type": "object",
+        "required": ["jsonrpc", "method"],
+        "properties": {
+          "jsonrpc": { "type": "string", "const": "2.0" },
+          "id": { "type": ["string", "number", "null"] },
+          "method": { "type": "string" },
+          "params": { "type": "object" }
+        }
+      },
+      "JsonRpcResponse": {
+        "type": "object",
+        "required": ["jsonrpc", "id"],
+        "properties": {
+          "jsonrpc": { "type": "string", "const": "2.0" },
+          "id": { "type": ["string", "number", "null"] },
+          "result": { "type": "object" },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": { "type": "integer" },
+              "message": { "type": "string" }
+            }
+          }
+        }
+      },
+      "TypingSpecRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "duration": {
+            "oneOf": [{ "type": "integer", "enum": [1, 2, 5] }, { "type": "string" }],
+            "default": 1,
+            "description": "Duration in minutes (1, 2, or 5; also accepts \"2\" or \"2m\")."
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["test", "practice"],
+            "default": "test"
+          }
+        }
+      },
+      "TypingSpecResponse": {
+        "type": "object",
+        "required": [
+          "tool",
+          "mode",
+          "durationMinutes",
+          "durationSeconds",
+          "timed",
+          "supportedDurationsMinutes",
+          "supportedModes",
+          "categories",
+          "formulas",
+          "processingNote",
+          "deepLinkUrl",
+          "nextStep"
+        ],
+        "properties": {
+          "tool": { "type": "string", "const": "get_typing_test_spec" },
+          "mode": { "type": "string", "enum": ["test", "practice"] },
+          "durationMinutes": { "type": "integer", "enum": [1, 2, 5] },
+          "durationSeconds": { "type": "integer" },
+          "timed": { "type": "boolean" },
+          "supportedDurationsMinutes": { "type": "array", "items": { "type": "integer" } },
+          "supportedModes": { "type": "array", "items": { "type": "string" } },
+          "categories": { "type": "array", "items": { "type": "string" } },
+          "formulas": { "$ref": "#/components/schemas/Formulas" },
+          "processingNote": { "type": "string" },
+          "deepLinkUrl": { "type": "string", "format": "uri" },
+          "nextStep": { "type": "string" }
+        }
+      },
+      "TypingResultRequest": {
+        "type": "object",
+        "required": ["targetText", "typedText", "elapsedSeconds"],
+        "properties": {
+          "targetText": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000,
+            "description": "Target Unicode Bangla text (aliases: target, passage)."
+          },
+          "typedText": {
+            "type": "string",
+            "maxLength": 20000,
+            "description": "Typed Unicode Bangla text; may be empty string (aliases: typed, input)."
+          },
+          "elapsedSeconds": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 86400,
+            "description": "Elapsed seconds (aliases: seconds, durationSeconds)."
+          }
+        }
+      },
+      "TypingResultResponse": {
+        "type": "object",
+        "required": [
+          "tool",
+          "correctCharacters",
+          "errors",
+          "totalTyped",
+          "targetCharacters",
+          "elapsedSeconds",
+          "elapsedMinutes",
+          "wpm",
+          "cpm",
+          "accuracy",
+          "formulas",
+          "deepLinkUrl",
+          "note"
+        ],
+        "properties": {
+          "tool": { "type": "string", "const": "calculate_typing_result" },
+          "correctCharacters": { "type": "integer" },
+          "errors": { "type": "integer" },
+          "totalTyped": { "type": "integer" },
+          "targetCharacters": { "type": "integer" },
+          "elapsedSeconds": { "type": "number" },
+          "elapsedMinutes": { "type": "number" },
+          "wpm": { "type": "number" },
+          "cpm": { "type": "number" },
+          "accuracy": { "type": "number" },
+          "formulas": { "$ref": "#/components/schemas/Formulas" },
+          "deepLinkUrl": { "type": "string", "format": "uri" },
+          "note": { "type": "string" }
+        }
+      },
+      "Formulas": {
+        "type": "object",
+        "properties": {
+          "wpm": { "type": "string" },
+          "cpm": { "type": "string" },
+          "accuracy": { "type": "string" }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": ["code", "message"],
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

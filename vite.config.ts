@@ -27,6 +27,40 @@ export default defineConfig(() => {
           }
         },
       },
+      {
+        name: 'dev-vercel-api-routes',
+        apply: 'serve',
+        configureServer(server) {
+          const routes = new Map([
+            ['/api/mcp', () => import('./api/mcp.js')],
+            ['/api/v1/typing-spec', () => import('./api/v1/typing-spec.js')],
+            ['/api/v1/typing-result', () => import('./api/v1/typing-result.js')],
+          ]);
+          server.middlewares.use(async (req, res, next) => {
+            const urlPath = (req.url || '').split('?')[0];
+            const loader = routes.get(urlPath);
+            if (!loader) {
+              next();
+              return;
+            }
+            try {
+              const mod = await loader();
+              await mod.default(req, res);
+            } catch (err) {
+              res.statusCode = 500;
+              res.setHeader('Content-Type', 'application/json; charset=utf-8');
+              res.end(
+                JSON.stringify({
+                  error: {
+                    code: 'DEV_HANDLER_ERROR',
+                    message: err instanceof Error ? err.message : 'Handler error',
+                  },
+                })
+              );
+            }
+          });
+        },
+      },
     ],
     // Pre-bundle pre-installed React hook libraries at boot so lazy discovery
     // with HMR disabled cannot split React across mismatched .vite/deps hashes.

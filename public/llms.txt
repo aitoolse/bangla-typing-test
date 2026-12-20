@@ -1,0 +1,74 @@
+# Bangla Typing Test — Ai ToolsE
+
+> Free online Unicode Bangla typing speed test and practice platform with stateless public REST and MCP (JSON-RPC 2.0) endpoints. No authentication or API key required.
+
+Live App: https://banglatypingtest.aitoolse.com/
+
+## Summary
+- The interactive typing test runs entirely in the user's browser with localStorage-only history.
+- Supported durations: 1, 2, or 5 minutes (applies to `test` mode; `practice` mode is untimed).
+- Supported modes: `test`, `practice`.
+- Categories: `general`, `govt-job`, `bcs`, `literature`.
+
+## Scoring Formulas (Unicode Grapheme-Aware)
+- Both texts are normalized with Unicode `NFC` and segmented using `Intl.Segmenter("bn", { granularity: "grapheme" })` (fallback: `Array.from`).
+- `correctCharacters`: positions `i < min(typed, target)` where `typed[i] === target[i]`.
+- `totalTyped`: typed grapheme count.
+- `errors`: `totalTyped - correctCharacters` (extra typed graphemes count as errors).
+- `elapsedMinutes`: `elapsedSeconds / 60`.
+- `cpm`: `correctCharacters / elapsedMinutes`.
+- `wpm`: `(correctCharacters / 5) / elapsedMinutes`.
+- `accuracy`: `totalTyped > 0 ? correctCharacters / totalTyped * 100 : 0`.
+
+Note: API/MCP endpoints round `wpm`, `cpm`, `accuracy`, and `elapsedMinutes` to 2 decimal places.
+
+## MCP Endpoint (JSON-RPC 2.0, Stateless)
+Endpoint: `POST https://banglatypingtest.aitoolse.com/api/mcp`
+Methods: `server/discover`, `initialize`, `ping`, `tools/list`, `tools/call`.
+
+Example call — `get_typing_test_spec`:
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "get_typing_test_spec",
+    "arguments": { "duration": 2, "mode": "test" }
+  }
+}
+```
+
+Example call — `calculate_typing_result`:
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "tools/call",
+  "params": {
+    "name": "calculate_typing_result",
+    "arguments": {
+      "targetText": "কখগঘঙচছজঝঞ",
+      "typedText": "কখগঘঙচছজঝট",
+      "elapsedSeconds": 60
+    }
+  }
+}
+```
+
+## REST Endpoints (JSON Only)
+- `POST https://banglatypingtest.aitoolse.com/api/v1/typing-spec`
+  Body: `{ "duration": 2, "mode": "test" }`
+- `POST https://banglatypingtest.aitoolse.com/api/v1/typing-result`
+  Body: `{ "targetText": "কখগঘঙচছজঝঞ", "typedText": "কখগঘঙচছজঝট", "elapsedSeconds": 60 }`
+
+Limits: max body 65536 bytes (413), max text length 20000 chars per field, elapsedSeconds > 0 and <= 86400, per-IP in-memory rate limit 60/minute (429 + Retry-After). CORS enabled (`Access-Control-Allow-Origin: *`, POST/OPTIONS).
+
+## Deep-Link Format
+`https://banglatypingtest.aitoolse.com/?duration=<1|2|5>&mode=<test|practice>`
+Example: `https://banglatypingtest.aitoolse.com/?duration=2&mode=test`
+
+## Discovery Links
+- OpenAPI 3.1: https://banglatypingtest.aitoolse.com/openapi.json
+- MCP Manifest: https://banglatypingtest.aitoolse.com/mcp.json
+- LLMs Guide: https://banglatypingtest.aitoolse.com/llms.txt

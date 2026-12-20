@@ -1,0 +1,21 @@
+{
+  "name": "bangla-typing-test-mcp",
+  "version": "1.0.0",
+  "endpoint": "https://banglatypingtest.aitoolse.com/api/mcp",
+  "transport": "streamable-http",
+  "stateless": true,
+  "tools": [
+    {
+      "name": "get_typing_test_spec",
+      "title": "Get Bangla Typing Test Specification",
+      "description": "Returns supported modes, durations (1, 2, 5 minutes), categories (general, govt-job, bcs, literature), scoring formulas, and a deep link to launch the interactive browser typing test.",
+      "readOnlyHint": true
+    },
+    {
+      "name": "calculate_typing_result",
+      "title": "Calculate Bangla Typing Test Result",
+      "description": "Statelessly computes Unicode Bangla WPM, CPM, accuracy, and grapheme-level error counts using NFC normalization and Intl.Segmenter('bn', { granularity: 'grapheme' }).",
+      "readOnlyHint": true
+    }
+  ]
+}
